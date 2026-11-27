@@ -1,0 +1,27 @@
+# Local stdio launch descriptor. Directory acceptance/hosting is not verified.
+build:
+  dockerfile: Dockerfile
+  dockerBuildPath: .
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: [apifyToken]
+    properties:
+      apifyToken:
+        type: string
+        description: Apify API token. Store as a secret in your client.
+      justOneApiToken:
+        type: string
+        description: Optional separate JustOneAPI token for four BYOK tools.
+      maxTotalChargeUsd:
+        type: number
+        default: 1
+        minimum: 0.001
+        maximum: 1000
+        description: Maximum Apify charge per Actor run; separate upstream costs still apply.
+  commandFunction: |-
+    (config) => ({ command: 'node', args: ['/app/src/server.mjs'], env: { APIFY_TOKEN: config.apifyToken, JUSTONEAPI_TOKEN: config.justOneApiToken || '', APIFY_MAX_TOTAL_CHARGE_USD: String(config.maxTotalChargeUsd ?? 1) } })
+  exampleConfig:
+    apifyToken: YOUR_APIFY_TOKEN
+    maxTotalChargeUsd: 1

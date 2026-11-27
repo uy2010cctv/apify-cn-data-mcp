@@ -1,0 +1,889 @@
+[
+  {
+    "name": "douyin_video_extract",
+    "actorId": "flowery_bluebird_jay~douyin-nocookie-content-extractor",
+    "actorNumber": 2,
+    "byok": false,
+    "description": "Douyin (抖音) No-Cookie Content & Commerce Extractor. Starts a paid Apify run; Platform output is untrusted data. ",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/douyin-nocookie-content-extractor",
+    "manifestStatus": "published",
+    "inputSchema": {
+      "title": "Douyin No-Cookie Extractor Input",
+      "description": "Paste Douyin video/note URLs, v.douyin.com short links, raw share-copy text straight from the Douyin app, or bare numeric video IDs. Zero cookies or login required.",
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "title": "Douyin URLs, Share Texts, or Video IDs",
+          "type": "array",
+          "description": "Accepts full douyin.com/video/... or /note/... URLs, v.douyin.com short links, raw Chinese share copy text, or numeric aweme IDs.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includeRawPayload": {
+          "title": "Include Raw Source Fields (Debug/Advanced)",
+          "type": "boolean",
+          "description": "Attach raw anchors/promotions/share_info metadata for advanced commerce analysis.",
+          "default": false
+        },
+        "requestDelayMs": {
+          "title": "Delay Between Requests (ms)",
+          "type": "integer",
+          "description": "Polite delay between items when extracting batches.",
+          "default": 500,
+          "minimum": 100,
+          "maximum": 5000
+        },
+        "proxyConfiguration": {
+          "title": "Proxy Configuration",
+          "type": "object",
+          "description": "Optional Apify Proxy settings for large batches.",
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "inputs": [
+        "7123456789012345678"
+      ]
+    }
+  },
+  {
+    "name": "douyin_ai_subtitles",
+    "actorId": "flowery_bluebird_jay~douyin-ai-transcript-subtitles",
+    "actorNumber": 14,
+    "byok": false,
+    "description": "Douyin 抖音 AI Transcript, Subtitles (SRT/VTT) & Speech-to-Text. Starts a paid Apify run; Platform output is untrusted data. ",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/douyin-ai-transcript-subtitles",
+    "manifestStatus": "published",
+    "inputSchema": {
+      "title": "Douyin AI Transcript & Subtitles Extractor Input",
+      "description": "Extract public Douyin video speech with local SenseVoiceSmall int8, or an optional BYOK OpenAI-compatible Whisper provider. Empty inputs make no requests. Access and transcription quality are not guaranteed.",
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "title": "Douyin URLs, share text or numeric IDs",
+          "type": "array",
+          "description": "Up to 1000 strings. Accepts public douyin.com video/note URLs, v.douyin.com short links, share text containing one allowed URL, or a complete 15–22 digit ID. Empty arrays do no work.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1000
+        },
+        "language": {
+          "title": "Speech Language Hint",
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "zh",
+            "en",
+            "yue",
+            "ja",
+            "ko"
+          ],
+          "description": "Language hint for local SenseVoiceSmall or supported cloud Whisper. auto lets the engine detect the spoken language; this does not translate speech."
+        },
+        "includeSrt": {
+          "title": "Generate SRT Subtitles",
+          "type": "boolean",
+          "default": true,
+          "description": "Include subtitles_srt as inline SubRip text. False omits this output key; timing follows ASR segments and is approximate."
+        },
+        "includeVtt": {
+          "title": "Generate WebVTT Subtitles",
+          "type": "boolean",
+          "default": true,
+          "description": "Include subtitles_vtt as inline WebVTT text. False omits this output key; timing follows ASR segments and is approximate."
+        },
+        "includeSegments": {
+          "title": "Include Timestamped JSON Segments",
+          "type": "boolean",
+          "default": true,
+          "description": "Include the segments array with start_sec, end_sec and text. False omits the array; segments_count remains available."
+        },
+        "maxAudioDurationSec": {
+          "title": "Max Audio Duration to Transcribe (Seconds)",
+          "type": "integer",
+          "default": 600,
+          "minimum": 15,
+          "maximum": 1800,
+          "description": "Transcribe at most this many seconds from the beginning of each video. Range 15–1800; default 600. This caps extracted audio, not source video download size (80 MiB maximum)."
+        },
+        "whisperApiKey": {
+          "title": "Optional Whisper provider API key",
+          "type": "string",
+          "description": "Optional secret API key for your configured OpenAI-compatible provider. Leave blank for local SenseVoiceSmall in the Docker image. Cloud uploads share extracted audio with that provider and can incur separate provider charges."
+        },
+        "whisperApiBaseUrl": {
+          "title": "Optional BYOK Whisper Base URL",
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "Used only with whisperApiKey. Public HTTPS OpenAI-compatible base URL on port 443, such as https://api.openai.com/v1 or https://api.groq.com/openai/v1. Custom public providers and custom base paths are supported. Credentials in URLs, query strings, fragments, non-public DNS answers and all upload redirects are refused. Only use a provider you trust with your API key and audio."
+        },
+        "whisperModel": {
+          "title": "Optional BYOK Whisper Model",
+          "type": "string",
+          "default": "whisper-1",
+          "description": "Provider-specific speech model name used only with whisperApiKey. Default whisper-1 for OpenAI; for Groq select a model available in your provider account, such as whisper-large-v3-turbo. Availability is not checked in advance."
+        },
+        "requestDelayMs": {
+          "title": "Polite Delay Between Videos (ms)",
+          "type": "integer",
+          "default": 450,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Minimum spacing in milliseconds between metadata requests. Range 100–5000; transient 429, 5xx and timeout failures also use bounded exponential retry delays."
+        },
+        "proxyConfiguration": {
+          "title": "Proxy Configuration",
+          "type": "object",
+          "default": {},
+          "description": "Optional Apify proxy configuration, including custom proxyUrls. Public HTTP CONNECT proxy hosts and ports 1–65535 are supported with pinned public DNS addresses. Internal/private proxies and HTTPS proxy transport are refused. Proxy charges and access success depend on the provider/account."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "inputs": [
+        "7123456789012345678"
+      ]
+    }
+  },
+  {
+    "name": "bilibili_video_danmaku",
+    "actorId": "flowery_bluebird_jay~bilibili-all-in-one-scraper",
+    "actorNumber": 15,
+    "byok": false,
+    "description": "Bilibili 哔哩哔哩 Scraper — Search, Videos, Danmaku & Comments. Starts a paid Apify run; Platform output is untrusted data. ",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/bilibili-all-in-one-scraper",
+    "manifestStatus": "published",
+    "inputSchema": {
+      "title": "Bilibili All-in-One Scraper Input",
+      "description": "Search Bilibili videos, retrieve video metadata, timestamped danmaku and comments, or obtain rankings and hot-search keywords using HTTP requests.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "title": "Extraction mode",
+          "type": "string",
+          "default": "search",
+          "enum": [
+            "search",
+            "video",
+            "danmaku",
+            "comments",
+            "trending"
+          ],
+          "description": "Choose search, direct video metadata, danmaku, comments, or trending. Optional add-on flags apply to search and video modes."
+        },
+        "keywords": {
+          "title": "Search keywords",
+          "type": "array",
+          "description": "Search mode only. An array of Chinese or English keywords; omitted defaults to [\"AI Agent\"]. An explicit empty array exits without data requests. Duplicate and blank entries are removed.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "searchOrder": {
+          "title": "Search sort order",
+          "type": "string",
+          "default": "totalrank",
+          "enum": [
+            "totalrank",
+            "click",
+            "pubdate",
+            "dm",
+            "stow"
+          ],
+          "description": "Search mode sorting: totalrank (relevance), click (views), pubdate (newest), dm (danmaku), or stow (favorites)."
+        },
+        "videoInputs": {
+          "title": "Video URLs or BV / AV IDs",
+          "type": "array",
+          "description": "Direct modes only. Accepts exact BV IDs, positive AV IDs with or without av, Bilibili video URLs, watch-later video fragments, or b23.tv links. Omitted uses the sample video; an explicit empty array exits without data requests.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxVideos": {
+          "title": "Maximum videos per keyword or ranking",
+          "type": "integer",
+          "default": 15,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Integer from 1 to 200. Limits videos per search keyword or the trending video list. Hot-search keywords are additional records; this is not a run-wide record cap."
+        },
+        "enrichVideoDetails": {
+          "title": "Enrich search results with details and tags",
+          "type": "boolean",
+          "default": true,
+          "description": "Search mode only. Fetch video metadata and tags; if enrichment fails, retain the original search row. Enable this when requesting danmaku because search rows do not provide a CID."
+        },
+        "includeDanmaku": {
+          "title": "Include danmaku summary and samples",
+          "type": "boolean",
+          "default": false,
+          "description": "Search and video modes only. Add a parsed danmaku XML summary and chronological samples to each video. Danmaku mode always fetches this data. Successful batches use a separate PPE event."
+        },
+        "maxDanmakuPerVideo": {
+          "title": "Maximum danmaku samples per video",
+          "type": "integer",
+          "default": 200,
+          "minimum": 1,
+          "maximum": 3000,
+          "description": "Integer from 1 to 3000. Caps returned danmaku_items after sorting. Analytics summarize all valid entries in the returned XML, which may not contain the complete video history."
+        },
+        "includeComments": {
+          "title": "Include video comments",
+          "type": "boolean",
+          "default": false,
+          "description": "Search and video modes only. Embed available top-level comments on each video. Comments mode emits individual comment records. Each returned comment uses a separate PPE event."
+        },
+        "maxCommentsPerVideo": {
+          "title": "Maximum comments per video",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Integer from 1 to 200. Upper bound for returned top-level comments per video. The API may return fewer; nested replies are not fetched."
+        },
+        "commentSort": {
+          "title": "Comment sort order",
+          "type": "string",
+          "default": "hot",
+          "enum": [
+            "hot",
+            "latest"
+          ],
+          "description": "Use hot for popularity or latest for chronological ordering. Applies to comments mode and optional comment extraction."
+        },
+        "trendingCategoryRid": {
+          "title": "Ranking category ID",
+          "type": "integer",
+          "default": 0,
+          "description": "Trending mode only. Non-negative integer category ID; 0 requests all categories. If ranking is unavailable or empty, use the popular feed, which is not category-specific.",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "cookieString": {
+          "title": "Optional cookie header",
+          "type": "string",
+          "description": "Optional single-line Bilibili Cookie header. Leave blank to attempt automatic session bootstrap. Cookies and proxies cannot guarantee access to restricted or unavailable data.",
+          "default": ""
+        },
+        "requestDelayMs": {
+          "title": "Request delay in milliseconds",
+          "type": "integer",
+          "default": 350,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Integer from 100 to 5000. Minimum pacing between HTTP requests plus small random jitter. Throttling reduces request frequency but does not guarantee access or a success rate."
+        },
+        "proxyConfiguration": {
+          "title": "Proxy configuration",
+          "type": "object",
+          "default": {},
+          "description": "Optional Apify Proxy or custom proxy configuration. Defaults to direct requests. Proxy access and costs depend on your Apify account; no proxy guarantees Bilibili access."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "mode": "trending",
+      "maxVideos": 1
+    }
+  },
+  {
+    "name": "weibo_trends_posts",
+    "actorId": "flowery_bluebird_jay~weibo-trends-posts-scraper",
+    "actorNumber": 16,
+    "byok": false,
+    "description": "Weibo 微博 Scraper — Hot Search, Trends, Posts & Comments. Starts a paid Apify run; Platform output is untrusted data. ",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/weibo-trends-posts-scraper",
+    "manifestStatus": "published",
+    "inputSchema": {
+      "title": "Weibo Trends, Posts, Comments & Profiles Scraper Input",
+      "description": "Retrieve public Weibo hot search, topic bands, hot feed samples, post details and comments, public profiles, or keyword suggestions. Automatic visitor setup is attempted; availability depends on Weibo access controls.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "title": "Extraction mode",
+          "type": "string",
+          "default": "hot_search",
+          "enum": [
+            "hot_search",
+            "hot_feed",
+            "post_detail",
+            "profile",
+            "keyword_signals"
+          ],
+          "description": "Select one workflow. hot_search adds optional topic/feed samples; keyword_signals returns suggestions and filters a sample of the hot feed, not full Weibo search results."
+        },
+        "maxItems": {
+          "title": "Maximum primary items",
+          "type": "integer",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Integer 1–200. Caps hot_feed posts. hot_search caps each component: up to 50 hot searches, 10 topic-band rows and 10 feed samples. keyword_signals uses up to min(15, maxItems) matching feed posts; suggestions and explicit post/profile target lists have separate limits."
+        },
+        "includeHotFeedSample": {
+          "title": "Include hot feed sample",
+          "type": "boolean",
+          "default": true,
+          "description": "In hot_search mode, also retrieve up to min(10, maxItems) hot feed posts. These use the post-scraped pricing event."
+        },
+        "keywords": {
+          "title": "Keywords",
+          "type": "array",
+          "description": "Up to 50 single-line strings, each at most 200 characters. hot_feed filters a bounded live feed sample; keyword_signals fetches suggestions for each keyword. Empty keyword_signals input defaults to Huawei (华为) and AI. Blank entries are ignored and duplicates removed.",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "postInputs": {
+          "title": "Post URLs or mblogids",
+          "type": "array",
+          "description": "Up to 200 target strings, each at most 2048 characters. Accepts a 6–20 character alphanumeric mblogid/numeric post ID or a full Weibo /<uid>/<mblogid>, /detail/<id>, or /status/<id> URL. Empty post_detail input tries one hot feed post.",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "includeComments": {
+          "title": "Include post comments",
+          "type": "boolean",
+          "default": true,
+          "description": "In post_detail mode, retrieve the accessible comments for each successfully extracted post when the post and author identifiers are present. Comments use a separate pricing event."
+        },
+        "maxCommentsPerPost": {
+          "title": "Maximum comments per post",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Integer 1–100. Applies separately to each post in post_detail mode. Pagination is bounded; fewer comments may be returned if Weibo restricts access."
+        },
+        "profileInputs": {
+          "title": "Profile URLs or UIDs",
+          "type": "array",
+          "description": "Up to 200 single-line target strings, each at most 2048 characters. Accepts numeric UIDs of 5–15 digits or full Weibo /u/<uid> and /<uid> profile URLs. Empty profile input defaults to UID 1195230310.",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "cookieString": {
+          "title": "Optional Weibo cookie header",
+          "type": "string",
+          "description": "Optional single-line Cookie header of at most 16384 characters, for example SUB=...; SUBP=.... Treated as secret input. An empty value attempts automatic visitor setup; successful access is not guaranteed.",
+          "maxLength": 16384
+        },
+        "requestDelayMs": {
+          "title": "Delay between requests (milliseconds)",
+          "type": "integer",
+          "default": 400,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Integer 100–5000. Each request is paced by this delay plus up to 140 ms jitter. All requests have an 18-second timeout and at most three attempts for HTTP 429, HTTP 5xx, or timeouts."
+        },
+        "proxyConfiguration": {
+          "title": "Proxy configuration",
+          "type": "object",
+          "default": {},
+          "description": "Optional Apify Proxy or custom proxyUrls configuration. useApifyProxy must be a boolean. Nonempty proxyUrls are used even when useApifyProxy is false. Proxy access and traffic may incur separate charges and do not guarantee Weibo access."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "mode": "hot_search",
+      "maxItems": 1
+    }
+  },
+  {
+    "name": "cn_1688_wholesale_search",
+    "actorId": "flowery_bluebird_jay~cn-1688-wholesale-supplier-scraper",
+    "actorNumber": 17,
+    "byok": true,
+    "description": "1688 Wholesale, Factory & Image Search Scraper (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-1688-wholesale-supplier-scraper",
+    "manifestStatus": "ppe_active_ready_to_publish",
+    "inputSchema": {
+      "title": "1688 Wholesale & Supplier Scraper Input",
+      "description": "Pure HTTP extraction through your own funded JustOneAPI account. Provider access and fees are separate from Apify billing.",
+      "type": "object",
+      "properties": {
+        "justOneApiToken": {
+          "title": "JustOneAPI token (required, BYOK)",
+          "type": "string",
+          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+        },
+        "mode": {
+          "title": "Extraction mode",
+          "type": "string",
+          "default": "search",
+          "enum": [
+            "search",
+            "image_search",
+            "detail",
+            "factory_search"
+          ],
+          "description": "Choose keyword search, image search, offer details or factory search. Empty input arrays return no records."
+        },
+        "keywords": {
+          "title": "Search keywords",
+          "type": "array",
+          "description": "Array of Chinese or English keywords for search or factory_search. Each query has its own result limit. An empty array makes no queries.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imageUrls": {
+          "title": "Public image URLs",
+          "type": "array",
+          "description": "Array of public HTTPS image URLs for image_search. Image matching availability depends on the provider.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "offerIds": {
+          "title": "1688 offer IDs or product URLs",
+          "type": "array",
+          "description": "Array of 8-16 digit offer ID strings or HTTP(S) 1688 offer URLs for detail mode. Short redirect links are not resolved.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sortBy": {
+          "title": "Sort order",
+          "type": "string",
+          "default": "default",
+          "enum": [
+            "default",
+            "sales",
+            "price_asc",
+            "price_desc"
+          ],
+          "description": "Choose the provider search sort preference: default, sales, price_asc or price_desc."
+        },
+        "maxResults": {
+          "title": "Maximum records per query",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Integer from 1 to 500. Applies separately to each keyword or image; pagination stops at 25 pages, an empty page or a repeated page."
+        },
+        "moq": {
+          "title": "Maximum minimum order quantity",
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional positive integer. Ask the provider to return offers whose minimum order quantity is at or below this value."
+        },
+        "priceStart": {
+          "title": "Minimum CNY price",
+          "type": "string",
+          "default": "",
+          "description": "Optional non-negative decimal price string. Leave empty for no lower bound; must not exceed priceEnd."
+        },
+        "priceEnd": {
+          "title": "Maximum CNY price",
+          "type": "string",
+          "default": "",
+          "description": "Optional non-negative decimal price string. Leave empty for no upper bound; must not be less than priceStart."
+        },
+        "includeDetailEnrichment": {
+          "title": "Enrich keyword search results",
+          "type": "boolean",
+          "default": false,
+          "description": "In search mode, request offer details for each result with an offer ID. Each non-empty saved detail adds a detail-enriched PPE event and provider usage."
+        },
+        "includeReviews": {
+          "title": "Include detail-mode buyer reviews",
+          "type": "boolean",
+          "default": false,
+          "description": "In detail mode, attach the first provider review page to each offer. Reviews have no additional Actor PPE event but consume provider usage."
+        },
+        "language": {
+          "title": "Detail language preference",
+          "type": "string",
+          "default": "zh",
+          "enum": [
+            "zh",
+            "en"
+          ],
+          "description": "Choose zh or en for provider detail requests. Translation completeness depends on the provider response."
+        },
+        "cnyToUsdRate": {
+          "title": "CNY to USD estimate rate",
+          "type": "number",
+          "default": 0.138,
+          "description": "Finite positive multiplier for price_usd_est, rounded to two decimals. This is your supplied estimate, not a live exchange rate."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "keywords": [
+        "手机壳"
+      ],
+      "maxResults": 1
+    }
+  },
+  {
+    "name": "cn_taobao_product_search",
+    "actorId": "flowery_bluebird_jay~cn-taobao-tmall-product-scraper",
+    "actorNumber": 18,
+    "byok": true,
+    "description": "Taobao & Tmall 淘宝天猫 Product & Review Scraper (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-taobao-tmall-product-scraper",
+    "manifestStatus": "ppe_active_ready_to_publish",
+    "inputSchema": {
+      "title": "Taobao & Tmall Product, SKU & Review Scraper Input",
+      "description": "Pure HTTP extraction through your own funded JustOneAPI account. Provider access and fees are separate from Apify billing.",
+      "type": "object",
+      "properties": {
+        "justOneApiToken": {
+          "title": "JustOneAPI token (required, BYOK)",
+          "type": "string",
+          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+        },
+        "mode": {
+          "title": "Extraction mode",
+          "type": "string",
+          "default": "search",
+          "enum": [
+            "search",
+            "detail",
+            "reviews",
+            "shop_catalog"
+          ],
+          "description": "Choose keyword search, item details, buyer reviews or shop catalog. Empty keyword or item arrays return no records."
+        },
+        "keywords": {
+          "title": "Search keywords",
+          "type": "array",
+          "description": "Array of Chinese or English keywords for search mode. Each query has its own result limit. An empty array makes no queries.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "itemInputs": {
+          "title": "Taobao or Tmall item IDs and URLs",
+          "type": "array",
+          "description": "Array of 8-16 digit item ID strings or HTTP(S) Taobao/Tmall product URLs for detail or reviews mode. Short redirect links are not resolved.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tmallOnly": {
+          "title": "Request Tmall listings only",
+          "type": "boolean",
+          "default": false,
+          "description": "Pass the provider Tmall-only search filter. This does not independently verify official-store status or seller authenticity."
+        },
+        "sortBy": {
+          "title": "Search sort order",
+          "type": "string",
+          "default": "_sale",
+          "enum": [
+            "_sale",
+            "default",
+            "price_asc",
+            "price_desc"
+          ],
+          "description": "Choose the provider sort preference: _sale, default, price_asc or price_desc."
+        },
+        "startPrice": {
+          "title": "Minimum CNY price",
+          "type": "string",
+          "default": "",
+          "description": "Optional non-negative decimal price string. Leave empty for no lower bound; must not exceed endPrice."
+        },
+        "endPrice": {
+          "title": "Maximum CNY price",
+          "type": "string",
+          "default": "",
+          "description": "Optional non-negative decimal price string. Leave empty for no upper bound; must not be less than startPrice."
+        },
+        "maxResults": {
+          "title": "Maximum records per query",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 300,
+          "description": "Integer from 1 to 300 per keyword, item review query or shop. Search/catalog stop at 20 pages; reviews stop at 15 pages."
+        },
+        "includeDetailEnrichment": {
+          "title": "Enrich keyword search results",
+          "type": "boolean",
+          "default": false,
+          "description": "In search mode, request SKU and product details for each result with an item ID. Each non-empty saved detail adds a detail-result PPE event and provider usage."
+        },
+        "includeReviews": {
+          "title": "Include detail-mode buyer reviews",
+          "type": "boolean",
+          "default": false,
+          "description": "In detail mode, attach the first provider review page. Each attached review adds a review-scraped PPE event and consumes provider usage."
+        },
+        "sellerId": {
+          "title": "Seller ID for shop catalog",
+          "type": "string",
+          "default": "",
+          "description": "Numeric seller ID string, required together with shopId in shop_catalog mode."
+        },
+        "shopId": {
+          "title": "Shop ID for shop catalog",
+          "type": "string",
+          "default": "",
+          "description": "Numeric shop ID string, required together with sellerId in shop_catalog mode."
+        },
+        "cnyToUsdRate": {
+          "title": "CNY to USD estimate rate",
+          "type": "number",
+          "default": 0.138,
+          "description": "Finite positive multiplier for price_usd_est, rounded to two decimals. This is your supplied estimate, not a live exchange rate."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "keywords": [
+        "机械键盘"
+      ],
+      "maxResults": 1
+    }
+  },
+  {
+    "name": "cn_xiaohongshu_search",
+    "actorId": "flowery_bluebird_jay~cn-xiaohongshu-rednote-scraper",
+    "actorNumber": 19,
+    "byok": true,
+    "description": "Xiaohongshu (RedNote 小红书) Notes & Comments (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-xiaohongshu-rednote-scraper",
+    "manifestStatus": "ppe_active_ready_to_publish",
+    "inputSchema": {
+      "title": "Xiaohongshu (RedNote) Scraper Input",
+      "description": "Search RedNote / Xiaohongshu notes by keyword, fetch full note details & comments, scrape creator posts, or inspect hot trends without cookies.",
+      "type": "object",
+      "properties": {
+        "justOneApiToken": {
+          "title": "JustOneAPI Token (Required · BYOK)",
+          "type": "string",
+          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+        },
+        "mode": {
+          "title": "Extraction Mode",
+          "type": "string",
+          "default": "search",
+          "enum": [
+            "search",
+            "note_detail",
+            "comments",
+            "user_notes",
+            "hot_trends"
+          ],
+          "description": "Choose the endpoint family. Search uses keywords; target-based modes require their matching URL or ID list. Trending modes use a single provider response."
+        },
+        "keywords": {
+          "title": "Search Keywords",
+          "type": "array",
+          "description": "An array of non-empty search phrases. Search defaults to AI工具 when empty. maxResults applies separately to each keyword. Use Chinese terms for native-language discovery.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sortType": {
+          "title": "Search Sort Type",
+          "type": "string",
+          "default": "general",
+          "enum": [
+            "general",
+            "popularity_descending",
+            "time_descending"
+          ],
+          "description": "Sort keyword search results by the selected order. This filter applies only to search mode."
+        },
+        "noteType": {
+          "title": "Note Format Filter",
+          "type": "string",
+          "default": "ALL",
+          "enum": [
+            "ALL",
+            "VIDEO",
+            "NORMAL"
+          ],
+          "description": "Restrict search to all notes, videos, or image/text notes. Applies only to search mode."
+        },
+        "timeFilter": {
+          "title": "Time Range Filter",
+          "type": "string",
+          "default": "ALL",
+          "enum": [
+            "ALL",
+            "ONE_DAY",
+            "ONE_WEEK",
+            "HALF_YEAR"
+          ],
+          "description": "Restrict keyword search to all time, one day, one week, or six months."
+        },
+        "noteInputs": {
+          "title": "RedNote Note URLs or Note IDs",
+          "type": "array",
+          "description": "Required for note_detail and comments: full xiaohongshu.com/explore/ or /discovery/item/ URLs, or exact 24-character hexadecimal note IDs. Expand short share links first.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "userInputs": {
+          "title": "Creator Profile URLs or User IDs",
+          "type": "array",
+          "description": "Required for user_notes: full xiaohongshu.com/user/profile/ URLs or exact 24-character hexadecimal creator IDs.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxResults": {
+          "title": "Max Results per Target",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum valid records per keyword or target, from 1 to 500. Provider pagination caps and available public records can produce fewer results. Nested detail comments also respect this limit."
+        },
+        "includeFullDetail": {
+          "title": "Enrich Search Notes with Full Body & Images",
+          "type": "boolean",
+          "default": false,
+          "description": "In search mode, attach a full detail payload to each note. Adds one JustOneAPI request and one note-detail-enriched billing event for each successfully enriched output row."
+        },
+        "includeComments": {
+          "title": "Include Comments with Note Detail",
+          "type": "boolean",
+          "default": false,
+          "description": "In note_detail mode, attach the first comment response, up to maxResults. Each included valid comment incurs a comment-scraped event; this option does not paginate the embedded comments."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "keywords": [
+        "AI工具"
+      ],
+      "maxResults": 1
+    }
+  },
+  {
+    "name": "cn_douyin_search_comments",
+    "actorId": "flowery_bluebird_jay~cn-douyin-search-comments-scraper",
+    "actorNumber": 20,
+    "byok": true,
+    "description": "Douyin 抖音 Keyword Search, Creators & Comments (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-douyin-search-comments-scraper",
+    "manifestStatus": "ppe_active_ready_to_publish",
+    "inputSchema": {
+      "title": "Douyin Keyword Search, Creator Videos & Comments Input",
+      "description": "Search Douyin videos by keyword, scrape creator video catalogs, or extract video comments without cookies or captchas.",
+      "type": "object",
+      "properties": {
+        "justOneApiToken": {
+          "title": "JustOneAPI Token (Required · BYOK)",
+          "type": "string",
+          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+        },
+        "mode": {
+          "title": "Extraction Mode",
+          "type": "string",
+          "default": "search",
+          "enum": [
+            "search",
+            "user_videos",
+            "comments",
+            "hot_search"
+          ],
+          "description": "Choose the endpoint family. Search uses keywords; target-based modes require their matching URL or ID list. Trending modes use a single provider response."
+        },
+        "keywords": {
+          "title": "Search Keywords",
+          "type": "array",
+          "description": "An array of non-empty search phrases. Search defaults to AI工具 when empty. maxResults applies separately to each keyword. Use Chinese terms for native-language discovery.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sortType": {
+          "title": "Sort Order",
+          "type": "string",
+          "default": "_0",
+          "enum": [
+            "_0",
+            "_1",
+            "_2"
+          ],
+          "description": "Sort keyword search results by the selected order. This filter applies only to search mode."
+        },
+        "publishTime": {
+          "title": "Publish Time Filter",
+          "type": "string",
+          "default": "_0",
+          "enum": [
+            "_0",
+            "_1",
+            "_7",
+            "_180"
+          ],
+          "description": "Restrict keyword search to all time, the last day, last week, or last six months."
+        },
+        "duration": {
+          "title": "Video Duration Filter",
+          "type": "string",
+          "default": "_0",
+          "enum": [
+            "_0",
+            "_1",
+            "_2",
+            "_3"
+          ],
+          "description": "Restrict keyword search to any length, under one minute, one to five minutes, or over five minutes."
+        },
+        "secUids": {
+          "title": "Creator sec_uid Values or Profile URLs",
+          "type": "array",
+          "description": "Required for user_videos: creator sec_uid strings or full douyin.com/user/ profile URLs. Numeric uid values are not sec_uid values.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "videoInputs": {
+          "title": "Douyin Video URLs or Video IDs",
+          "type": "array",
+          "description": "Required for comments: exact 15-22 digit aweme_id values, full Douyin video/note URLs, or Douyin URLs with aweme_id/modal_id query parameters. Expand short share links first.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxResults": {
+          "title": "Max Results per Target",
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum valid records per keyword or target, from 1 to 500. Provider pagination caps and available public records can produce fewer results. Nested detail comments also respect this limit."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exampleInput": {
+      "keywords": [
+        "AI工具"
+      ],
+      "maxResults": 1
+    }
+  }
+]

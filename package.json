@@ -1,0 +1,15 @@
+{
+  "name": "apify-cn-data-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP tools for Douyin, Bilibili, Weibo, 1688, Taobao and Xiaohongshu data through Apify",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "china-data-mcp": "src/server.mjs" },
+  "files": ["src/", "README.md", "LICENSE", "smithery.yaml", "Dockerfile"],
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node tests/test_mcp_server.mjs"
+  },
+  "keywords": ["mcp", "apify", "douyin", "bilibili", "weibo", "1688", "taobao", "xiaohongshu", "rednote", "claude", "cursor"]
+}
