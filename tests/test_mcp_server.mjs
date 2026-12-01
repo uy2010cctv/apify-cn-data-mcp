@@ -193,15 +193,22 @@ test('MCP stdio protocol and socket-free mock HTTP acceptance', async t => {
       const legacy = client(); await legacy.init(version); await legacy.close();
     });
   }
-  for (const [env, tool, message] of [
-    [{ APIFY_TOKEN: '' }, 'weibo_trends_posts', /APIFY_TOKEN/],
-    [{ JUSTONEAPI_TOKEN: '' }, 'cn_1688_wholesale_search', /justOneApiToken|JUSTONEAPI_TOKEN/],
-  ]) await t.test('missing credentials fail before any HTTP request', async () => {
-    const noToken = client(env); await noToken.init();
+  await t.test('missing APIFY_TOKEN fails before any HTTP request', async () => {
+    const noToken = client({ APIFY_TOKEN: '' }); await noToken.init();
     const n = seen.length;
-    const r = await noToken.request('tools/call', { name: tool });
-    assert.equal(r.result.isError, true); assert.match(r.result.content[0].text, message);
+    const r = await noToken.request('tools/call', { name: 'weibo_trends_posts' });
+    assert.equal(r.result.isError, true); assert.match(r.result.content[0].text, /APIFY_TOKEN/);
     assert.equal(seen.length, n); await noToken.close();
+  });
+  await t.test('managed China tools work with APIFY_TOKEN alone when JUSTONEAPI_TOKEN is unset', async () => {
+    reply = { status: 200, body: [{ status: 'ok', title: 'managed fixture' }] };
+    const managed = client({ JUSTONEAPI_TOKEN: '' }); await managed.init();
+    const n = seen.length;
+    const r = await managed.request('tools/call', { name: 'cn_1688_wholesale_search', arguments: { keywords: ['手机壳'], maxResults: 1 } });
+    assert.equal(r.result.isError, false, JSON.stringify(r));
+    assert.equal(seen.length, n + 1);
+    assert.equal(seen.at(-1).body.justOneApiToken, undefined);
+    await managed.close();
   });
 });
 

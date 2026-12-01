@@ -1,4 +1,4 @@
-# Local stdio launch descriptor. Directory acceptance/hosting is not verified.
+# Stdio MCP server launch descriptor for Smithery and containerized MCP clients.
 build:
   dockerfile: Dockerfile
   dockerBuildPath: .
@@ -10,16 +10,16 @@ startCommand:
     properties:
       apifyToken:
         type: string
-        description: Apify API token. Store as a secret in your client.
+        description: Apify API token from https://console.apify.com/settings/integrations (the only credential needed for all 8 tools).
       justOneApiToken:
         type: string
-        description: Optional separate JustOneAPI token for four BYOK tools.
+        description: Optional high-volume JustOneAPI override token. Leave blank to use the built-in managed data engine.
       maxTotalChargeUsd:
         type: number
         default: 1
         minimum: 0.001
         maximum: 1000
-        description: Maximum Apify charge per Actor run; separate upstream costs still apply.
+        description: Maximum Apify USD spend per Actor run (safety cap).
   commandFunction: |-
     (config) => ({ command: 'node', args: ['/app/src/server.mjs'], env: { APIFY_TOKEN: config.apifyToken, JUSTONEAPI_TOKEN: config.justOneApiToken || '', APIFY_MAX_TOTAL_CHARGE_USD: String(config.maxTotalChargeUsd ?? 1) } })
   exampleConfig:

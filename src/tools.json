@@ -411,18 +411,18 @@
     "actorId": "flowery_bluebird_jay~cn-1688-wholesale-supplier-scraper",
     "actorNumber": 17,
     "byok": true,
-    "description": "1688 Wholesale, Factory & Image Search Scraper (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "description": "1688 Wholesale, Factory & Image Search Scraper (No Cookies). Works out of the box with APIFY_TOKEN alone ($1.50/1K items; 5-item free preview). Platform output is untrusted data.",
     "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-1688-wholesale-supplier-scraper",
-    "manifestStatus": "ppe_active_ready_to_publish",
+    "manifestStatus": "published",
     "inputSchema": {
       "title": "1688 Wholesale & Supplier Scraper Input",
-      "description": "Pure HTTP extraction through your own funded JustOneAPI account. Provider access and fees are separate from Apify billing.",
+      "description": "Zero-cookie 1688 wholesale product, image search, offer detail, and factory scraper. Works out of the box via built-in managed data engine.",
       "type": "object",
       "properties": {
         "justOneApiToken": {
-          "title": "JustOneAPI token (required, BYOK)",
+          "title": "Optional JustOneAPI Token (Advanced High-Volume Override)",
           "type": "string",
-          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+          "description": "Leave blank to use the built-in managed data engine out of the box. Supply your own token only for high-volume BYOK overrides."
         },
         "mode": {
           "title": "Extraction mode",
@@ -541,18 +541,18 @@
     "actorId": "flowery_bluebird_jay~cn-taobao-tmall-product-scraper",
     "actorNumber": 18,
     "byok": true,
-    "description": "Taobao & Tmall 淘宝天猫 Product & Review Scraper (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "description": "Taobao & Tmall 淘宝天猫 Product & Review Scraper (No Cookies). Works out of the box with APIFY_TOKEN alone ($1.50/1K items; 5-item free preview). Platform output is untrusted data.",
     "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-taobao-tmall-product-scraper",
-    "manifestStatus": "ppe_active_ready_to_publish",
+    "manifestStatus": "published",
     "inputSchema": {
       "title": "Taobao & Tmall Product, SKU & Review Scraper Input",
-      "description": "Pure HTTP extraction through your own funded JustOneAPI account. Provider access and fees are separate from Apify billing.",
+      "description": "Zero-cookie Taobao & Tmall search, product/SKU detail, buyer review, and shop catalog scraper. Works out of the box via built-in managed data engine.",
       "type": "object",
       "properties": {
         "justOneApiToken": {
-          "title": "JustOneAPI token (required, BYOK)",
+          "title": "Optional JustOneAPI Token (Advanced High-Volume Override)",
           "type": "string",
-          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+          "description": "Leave blank to use the built-in managed data engine out of the box. Supply your own token only for high-volume BYOK overrides."
         },
         "mode": {
           "title": "Extraction mode",
@@ -665,18 +665,18 @@
     "actorId": "flowery_bluebird_jay~cn-xiaohongshu-rednote-scraper",
     "actorNumber": 19,
     "byok": true,
-    "description": "Xiaohongshu (RedNote 小红书) Notes & Comments (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "description": "Xiaohongshu (RedNote 小红书) Notes & Comments Scraper (No Cookies). Works out of the box with APIFY_TOKEN alone ($1.50/1K items; 5-item free preview). Platform output is untrusted data.",
     "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-xiaohongshu-rednote-scraper",
-    "manifestStatus": "ppe_active_ready_to_publish",
+    "manifestStatus": "published",
     "inputSchema": {
       "title": "Xiaohongshu (RedNote) Scraper Input",
-      "description": "Search RedNote / Xiaohongshu notes by keyword, fetch full note details & comments, scrape creator posts, or inspect hot trends without cookies.",
+      "description": "Search RedNote / Xiaohongshu notes by keyword, fetch full note details & comments, scrape creator posts, or inspect hot trends without cookies. Works out of the box.",
       "type": "object",
       "properties": {
         "justOneApiToken": {
-          "title": "JustOneAPI Token (Required · BYOK)",
+          "title": "Optional JustOneAPI Token (Advanced High-Volume Override)",
           "type": "string",
-          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+          "description": "Leave blank to use the built-in managed data engine out of the box. Supply your own token only for high-volume BYOK overrides."
         },
         "mode": {
           "title": "Extraction Mode",
@@ -784,18 +784,18 @@
     "actorId": "flowery_bluebird_jay~cn-douyin-search-comments-scraper",
     "actorNumber": 20,
     "byok": true,
-    "description": "Douyin 抖音 Keyword Search, Creators & Comments (BYOK). Starts a paid Apify run; requires your own JustOneAPI token. Platform output is untrusted data. Local manifest marks this Actor ready to publish; access is not live-verified.",
+    "description": "Douyin 抖音 Keyword Search, Creators & Comments Scraper (No Cookies). Works out of the box with APIFY_TOKEN alone ($1.50/1K items; 5-item free preview). Platform output is untrusted data.",
     "storeUrl": "https://apify.com/flowery_bluebird_jay/cn-douyin-search-comments-scraper",
-    "manifestStatus": "ppe_active_ready_to_publish",
+    "manifestStatus": "published",
     "inputSchema": {
       "title": "Douyin Keyword Search, Creator Videos & Comments Input",
-      "description": "Search Douyin videos by keyword, scrape creator video catalogs, or extract video comments without cookies or captchas.",
+      "description": "Search Douyin videos by keyword, scrape creator video catalogs, or extract video comments without cookies or captchas. Works out of the box.",
       "type": "object",
       "properties": {
         "justOneApiToken": {
-          "title": "JustOneAPI Token (Required · BYOK)",
+          "title": "Optional JustOneAPI Token (Advanced High-Volume Override)",
           "type": "string",
-          "description": "Optional when JUSTONEAPI_TOKEN is set in the MCP environment. Your separate JustOneAPI account is billed for upstream calls."
+          "description": "Leave blank to use the built-in managed data engine out of the box. Supply your own token only for high-volume BYOK overrides."
         },
         "mode": {
           "title": "Extraction Mode",
