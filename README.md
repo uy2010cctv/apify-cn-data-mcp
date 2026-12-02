@@ -151,9 +151,10 @@ MIT License — built by [Xiatree AI Labs](https://apify.com/flowery_bluebird_ja
 <!-- apify-oss-referral:start -->
 ---
 
-## Hosted Cloud Runs & Apify Referral
+## Hosted Cloud Runs & Apify Referral (LichenAgent)
 
-- **Try free on Apify Cloud ($5/mo free tier included):** [Open Apify Creator Store](https://apify.com/flowery_bluebird_jay?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp)
+- **Try free on Apify Cloud ($5/mo free tier included):** [Open LichenAgent Apify Store](https://apify.com/flowery_bluebird_jay?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp)
 - **Direct Pay-Per-Event Actors (from $1.50/1K, up to -30% Store tier discount):** [1688 Wholesale](https://apify.com/flowery_bluebird_jay/cn-1688-wholesale-supplier-scraper?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp) · [Taobao/Tmall](https://apify.com/flowery_bluebird_jay/cn-taobao-tmall-product-scraper?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp) · [Xiaohongshu / RedNote](https://apify.com/flowery_bluebird_jay/cn-xiaohongshu-rednote-scraper?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp) · [Douyin Search](https://apify.com/flowery_bluebird_jay/cn-douyin-search-comments-scraper?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp) · [Douyin AI Subtitles](https://apify.com/flowery_bluebird_jay/douyin-ai-transcript-subtitles?utm_source=github&utm_medium=oss_readme&utm_campaign=apify_oss_apify-cn-data-mcp)
 - **Also listed on Glama MCP Registry:** [glama.ai/mcp/servers/uy2010cctv/apify-cn-data-mcp](https://glama.ai/mcp/servers/uy2010cctv/apify-cn-data-mcp)
+- **Official Portal & Dual-GEO / Sourcing Services:** [lichenagent.com](https://lichenagent.com/)
 <!-- apify-oss-referral:end -->
